@@ -43,7 +43,37 @@ X = tf.reshape(padded, [n_samples, n_timesteps, n_features])
 ```
 
 
-Check the [examples](http://github.com/ulf1/pad-sequences/examples) folder for notebooks.
+### Use a different fill value for each feature
+
+Each timestep below contains a temperature and a count. A fill vector
+preserves that layout. With post-padding, the extra step goes at the end.
+
+```python
+from pad_sequences import pad_sequences_multi
+
+samples = [[[18, 2]], [[20, 1], [21, 3]]]
+padded = pad_sequences_multi(samples, maxlen=2, padding="post", value=[-99, 0])
+assert padded == [[[18, 2], [-99, 0]], [[20, 1], [21, 3]]]
+```
+
+### Truncate a graph and its node features together
+
+For a graph with four nodes, keeping the first three nodes means dropping
+every edge touching node 3. Use the same `maxlen` and truncation direction
+for the feature rows and the adjacency list.
+
+```python
+from pad_sequences import pad_sequences_adjacency, pad_sequences_multi
+
+nodes = [[[1], [2], [3], [4]]]
+edges = [[(0, 1), (1, 3), (3, 2), (2, 0)]]
+features = pad_sequences_multi(nodes, maxlen=3, truncating="post")
+links = pad_sequences_adjacency(edges, seqlen=[4], maxlen=3, truncating="post")
+assert features == [[[1], [2], [3]]]
+assert links == [[(0, 1), (2, 0)]]
+```
+
+Check the [examples](examples/) folder for notebooks.
 
 
 ## Appendix
